@@ -13,8 +13,69 @@ parameter names the template expects, e.g.:
 See `data/eval_questions.jsonl` for the gold (question_text, shape, slots)
 triples used by the autograder.
 """
-
+import re
 from .shapes import ShapeId
+
+CUISINES = [
+    "Italian",
+    "Asian",
+    "Chinese",
+    "Sichuan",
+]
+
+INGREDIENTS = [
+    "ginger",
+    "garlic",
+    "basil",
+    "peppercorn",
+]
+
+TECHNIQUES = [
+    "wok",
+]
+
+
+def find_cuisine(question: str):
+    q = question.lower()
+
+    for cuisine in CUISINES:
+        if cuisine.lower() in q:
+            return cuisine
+
+    return None
+
+
+def find_ingredient(question: str):
+    q = question.lower()
+
+    for ingredient in INGREDIENTS:
+        if ingredient.lower() in q:
+            return ingredient
+
+    return None
+
+
+def find_technique(question: str):
+    q = question.lower()
+
+    for technique in TECHNIQUES:
+        if technique.lower() in q:
+            return technique
+
+    return None
+
+
+def find_author(question: str):
+    m = re.search(
+        r"by author\s+(.+?)(?:\s+that\s+use|\s*$)",
+        question,
+        re.IGNORECASE,
+    )
+
+    if m:
+        return m.group(1).strip()
+
+    return None
 
 
 def extract_slots(question: str, shape: ShapeId) -> dict:
@@ -40,12 +101,95 @@ def extract_slots(question: str, shape: ShapeId) -> dict:
     'italian'; 'ginger' not 'Ginger'). Match against the schema vocabulary
     rather than echoing the surface form of the question.
     """
-    # TODO (slot extraction):
-    # 1. For the given shape, list the parameter names you need to fill.
-    # 2. For each parameter, use a vocabulary list or a regex over the
-    #    question text to extract the value in canonical form.
-    # 3. Return the dict.
-    raise NotImplementedError(
-        "extract_slots is not yet implemented — see the Integration Guide "
-        "Slot Extraction section."
-    )
+    if shape == ShapeId.Q1:
+        return {
+            "ingredient": find_ingredient(question)
+        }
+
+    if shape == ShapeId.Q2:
+        return {
+            "author": find_author(question)
+        }
+
+    if shape == ShapeId.Q3:
+        return {
+            "cuisine": find_cuisine(question)
+        }
+
+    if shape == ShapeId.Q4:
+        return {
+            "cuisine": find_cuisine(question)
+        }
+
+    if shape == ShapeId.Q5:
+        return {
+            "cuisine": find_cuisine(question),
+            "ingredient": find_ingredient(question),
+        }
+
+    if shape == ShapeId.Q6:
+        return {
+            "cuisine": find_cuisine(question),
+            "ingredient": find_ingredient(question),
+        }
+
+    if shape == ShapeId.Q7:
+        return {
+            "technique": find_technique(question)
+        }
+
+    if shape == ShapeId.Q8:
+        return {
+            "author": find_author(question),
+            "ingredient": find_ingredient(question),
+        }
+
+    if shape == ShapeId.Q9:
+        return {
+            "cuisine": find_cuisine(question)
+        }
+
+    if shape == ShapeId.Q10:
+        m = re.search(
+            r"under\s+(\d+)\s*minutes",
+            question,
+            re.IGNORECASE,
+        )
+
+        return {
+            "max_minutes": int(m.group(1))
+        }
+
+    if shape == ShapeId.Q11:
+        return {
+            "cuisine": find_cuisine(question)
+        }
+
+    if shape == ShapeId.Q12:
+        return {
+            "cuisine": find_cuisine(question)
+        }
+
+    if shape == ShapeId.Q13:
+        return {
+            "ingredient": find_ingredient(question)
+        }
+
+    if shape == ShapeId.Q14:
+        found = []
+
+        for ingredient in INGREDIENTS:
+            if ingredient.lower() in question.lower():
+                found.append(ingredient)
+
+        return {
+            "ingredient": found[0],
+            "exclude_ingredient": found[1],
+        }
+
+    if shape == ShapeId.Q15:
+        return {
+            "technique": find_technique(question)
+        }
+
+    return {}

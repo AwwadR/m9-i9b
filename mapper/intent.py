@@ -12,7 +12,7 @@ real bug, and a classifier that returns a confident answer on an
 off-template question is the silent-failure mode the Reading warns
 against. Prefer None over a false positive.
 """
-
+import re
 from .shapes import ShapeId
 
 
@@ -43,12 +43,66 @@ def detect_shape(question: str) -> ShapeId | None:
     UnsupportedQueryError in that case, which is the correct behaviour
     for an out-of-scope question.
     """
-    # TODO (intent classifier):
-    # 1. Lowercase the question for pattern matching.
-    # 2. Apply rules in priority order — more-specific shapes (q14
-    #    "but not", q8 "by ... that use") before less-specific (q1, q3).
-    # 3. Return the matching ShapeId, or None if nothing matches.
-    raise NotImplementedError(
-        "detect_shape is not yet implemented — see the Integration Guide "
-        "Intent Classification section and the docstring above."
-    )
+    q = question.lower().strip()
+
+    # Q14
+    if "but not" in q:
+        return ShapeId.Q14
+    
+    # Q15
+    if "optionally tagged" in q:
+        return ShapeId.Q15
+    
+    # Q12
+    if q.startswith("find authors of"):
+        return ShapeId.Q12
+    
+    # Q11
+    if q.startswith("find ingredients used in"):
+        return ShapeId.Q11
+    
+    # Q10
+    if re.search(r"under\s+\d+\s*minutes", q):
+        return ShapeId.Q10
+    
+    # Q9
+    if "ranked by popularity" in q or "most popular" in q:
+        return ShapeId.Q9
+
+    # Q8
+    if "by author" in q and ("use" in q or "uses" in q):
+        return ShapeId.Q8
+    
+    # Q7
+    if "require" in q and "technique" in q:
+        return ShapeId.Q7
+    
+    # Q13
+    if "or any subtype" in q or "or any kind" in q:
+      return ShapeId.Q13
+    
+    # Q6
+    if "chinese" in q and ("use" in q or "uses" in q):
+        return ShapeId.Q6
+    
+    # Q5
+    if "sichuan" in q and ("use" in q or "uses" in q):
+        return ShapeId.Q5
+    
+    # Q4
+    if "asian recipes" in q:
+        return ShapeId.Q4
+    
+    # Q3
+    if "italian recipes" in q:
+        return ShapeId.Q3
+    
+    # Q2
+    if "by author" in q:
+        return ShapeId.Q2
+    
+    # Q1
+    if "use" in q or "uses" in q:
+        return ShapeId.Q1
+    
+    return None
